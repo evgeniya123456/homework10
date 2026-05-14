@@ -1,0 +1,69 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <sstream>
+#include <cmath>
+#include <iomanip>
+#include <algorithm>
+
+int getPrecision(const std::string& s) {
+    size_t dotPos = s.find('.');
+    if (dotPos == std::string::npos) return 0;
+    int count = 0;
+    for (size_t i = dotPos + 1; i < s.length(); ++i) {
+        if (std::isdigit(s[i])) count++;
+        else break;
+    }
+    return count;
+}
+
+int main() {
+    setlocale(LC_ALL, "Ukrainian");
+
+    std::string inputPath = "input.txt";
+    std::string outputPath = "output.txt";
+
+    std::ifstream inputFile(inputPath);
+    if (!inputFile.is_open()) {
+        std::cerr << "Не вдалося відкрити файл!" << std::endl;
+        return 1;
+    }
+
+    std::vector<std::string> rawNumbers;
+    std::string segment;
+    int maxPrecision = 0;
+    std::string fileContent;
+    std::getline(inputFile, fileContent);
+    inputFile.close();
+
+    std::stringstream ss(fileContent);
+    while (std::getline(ss, segment, ';')) {
+    
+        segment.erase(0, segment.find_first_not_of(" \t\r\n"));
+        segment.erase(segment.find_last_not_of(" \t\r\n") + 1);
+        
+        if (!segment.empty()) {
+            rawNumbers.push_back(segment);
+            maxPrecision = std::max(maxPrecision, getPrecision(segment));
+        }
+    }
+
+    std::ofstream outputFile(outputPath);
+    if (!outputFile.is_open()) return 1;
+
+    for (const auto& numStr : rawNumbers) {
+        try {
+            double value = std::stod(numStr);
+            double absoluteValue = std::abs(value);
+            outputFile << std::fixed << std::setprecision(maxPrecision) << absoluteValue << "\n";
+        } catch (...) {
+            continue; 
+        }
+    }
+
+    outputFile.close();
+    std::cout << "Обробка завершена. Максимальна точність: " << maxPrecision << std::endl;
+
+    return 0;
+}
